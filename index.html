@@ -1,2 +1,80 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reasoning & Code Bench</title><link rel="stylesheet" href="site.css"><script src="site.js" defer></script></head><body>
-<div style="background:#123b37;color:white;text-align:center;padding:10px 12px;font:600 14px/1.5 system-ui"><a style="color:white;text-decoration:underline;text-underline-offset:3px" href="research.html">Research &amp; evaluation protocol ↗</a></div><header><a class="brand" href="#">B / LAB</a><nav><a href="#method">Method</a><a href="#desk">Report desk</a><a href="https://github.com/Rameshwor34/Reasoning-Code-Bench">Source ↗</a></nav></header><main><section class="hero"><p class="eyebrow">A4 · RESEARCH ANALYSIS</p><h1>Beyond a single<br><em>answer.</em></h1><p class="lede">An analysis desk for judged reasoning and code samples. Compare pass@k, answer voting and failure modes without mistaking a metric for an explanation.</p><a class="button" href="#desk">Explore a report ↓</a><p class="note">No benchmark results are claimed. The included fixture is synthetic.</p></section><section id="method" class="section"><p class="eyebrow">01 / METHOD</p><h2>Same problem. Many draws.</h2><div class="steps"><article><b>01</b><h3>Generate</h3><p>Record model revision, prompt variant, seed and decoding protocol outside this tool.</p></article><article><b>02</b><h3>Judge</h3><p>Normalize answers and evaluate externally. Code must be tested in a hardened sandbox.</p></article><article><b>03</b><h3>Aggregate</h3><p>Estimate pass@k, vote over normalized answers and inspect a versioned failure taxonomy.</p></article></div></section><section id="desk" class="section viewer"><p class="eyebrow">02 / REPORT DESK</p><h2>Make failures legible.</h2><p>Load an analysis JSON report. It stays in your browser. Each error bar counts failed samples, not failed problems.</p><input type="file" id="file" accept=".json,application/json" aria-label="Choose report JSON"><p id="status" class="note" role="status">Waiting for a report.</p><div id="metrics" class="metrics"></div><div class="charts"><article><h3>Error taxonomy</h3><p>Counts among incorrect samples</p><div id="errors"></div></article><article><h3>Two different questions</h3><p>Pass@k estimates whether at least one draw succeeds. Majority vote evaluates one selected normalized answer. Their meaning differs, even on the same samples.</p><a href="README.md">Read the protocol ↗</a></article></div></section><section class="section closing"><p class="eyebrow">03 / SCOPE</p><h2>Transparent about what<br>has not been run.</h2><p>This is an aggregation layer, not an inference harness or sandbox. Evaluate published datasets with the reference tools and independent judgments before claiming results.</p><a href="https://github.com/EleutherAI/lm-evaluation-harness">Explore lm-evaluation-harness ↗</a></section></main><footer><span>REASONING & CODE BENCH</span><span>Built for reproducible inquiry.</span></footer></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reasoning & Code Bench</title><link rel="stylesheet" href="site.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+
+<main id="main">
+<header class="stripe"><b>Reasoning &amp; Code Bench</b><nav aria-label="Contents"><a href="#case">A task</a><a href="#method">Seven runs</a><a href="#all">Full tasks</a><a href="#desk">Report reader</a><a href="research.html">Grading notes</a></nav></header>
+<h1>One problem.<br>Three attempts.</h1>
+<p>Suppose you can try three times. How often would the first attempt pass? How often would at least one attempt pass? The same test results can give very different answers.</p>
+<section id="case"><h2>Read HumanEval/2</h2>
+<div class="case"><div><small>Passed</small><b>1</b></div><div><small>Failed</small><b>2</b></div><div><small>Draws</small><b>3</b></div></div>
+<p class="note">Observed counts from <a href="reports/humaneval-completion.jsonl">the judged samples</a>. Each completion ran against the task’s supplied checks.</p>
+<p>Choose one of the three draws at random. Its pass probability is 1/3. Choose two without replacement. Only the pair containing both failures misses, so the pass@2 estimate is 2/3. Taking all three gives pass@3 of 1.</p>
+<p>Across the eight HumanEval tasks, four had a successful draw. Their mean pass@3 is 50%. Passing once says nothing about whether a selector can recognize that solution.</p></section>
+<section id="method"><h2>Where did the other attempts fail?</h2>
+<table><caption>Qwen2.5-0.5B · first eight test items each · three sampled completions per problem</caption>
+<tr><th>Report</th><th>Pass@1</th><th>Pass@3</th></tr>
+<tr><td><a href="reports/gsm8k-direct.json">GSM8K · direct</a></td><td>4.2%</td><td>12.5%</td></tr>
+<tr><td><a href="reports/gsm8k-cot.json">GSM8K · steps</a></td><td>8.3%</td><td>25%</td></tr>
+<tr><td><a href="reports/gsm8k-calculator.json">GSM8K · calculator</a></td><td>4.2%</td><td>12.5%</td></tr>
+<tr><td><a href="reports/math500-direct.json">MATH-500 · direct</a></td><td>0%</td><td>0%</td></tr>
+<tr><td><a href="reports/math500-cot.json">MATH-500 · steps</a></td><td>0%</td><td>0%</td></tr>
+<tr><td><a href="reports/humaneval-completion.json">HumanEval</a></td><td>41.7%</td><td>50%</td></tr>
+<tr><td><a href="reports/mbpp-completion.json">MBPP</a></td><td>8.3%</td><td>25%</td></tr></table>
+<p>In the direct GSM8K run, 23 of 24 responses failed numeric extraction. Calling those arithmetic mistakes would overstate what the grader knows. MATH-500 uses exact boxed strings. Equivalent expressions can fail.</p>
+<p class="note">Diagnostic prefixes only. Seed 17, temperature 0.7, top-p 0.95, limit 192 new tokens. MBPP prompts include visible tests. Code checks use a local Docker pilot. These results cannot establish benchmark-wide rankings.</p></section>
+<section id="all"><h2>What changes on the full test sets?</h2>
+<p>The HumanEval pilot solved four of eight problems within three attempts. A separate run covering all 164 prompts solved 51 within three attempts, or 31.1%. The small prefix made success look more common.</p>
+<p>Of 492 draws, 105 passed, 16 failed syntax checks, 370 failed during execution or testing, and one timed out. The average pass@1 estimate was 21.3%. The full run used batches of twelve prompts. The pilot used four.</p>
+<p><a href="reports/humaneval-full.json">Full HumanEval report</a> · <a href="reports/humaneval-full.jsonl">Program digests and judgments</a></p>
+<p class="note">These are local evaluations with a four-second execution limit. They use the test list and extraction rules in the repository and have no official leaderboard standing.</p></section>
+<section id="mbpp-full"><h2>Read the 500-task MBPP result</h2>
+<p>At least one of three completions passed for 102 of 500 tasks (20.4%); estimated pass@1 was 9.4%. The report also records 473 syntax failures, 883 failed tests or runtime errors, and three timeouts across 1,500 draws.</p>
+<p>Visible tests were included in zero-shot prompts. These results measure performance under that protocol, not on hidden tests or the upstream three-shot setup. Use the desk below to compare the pilot and the full run without mixing their denominators.</p>
+<p><a href="reports/mbpp-full.json">Full MBPP report</a> &middot; <a href="reports/mbpp-full.jsonl">Program digests and judgments</a></p></section>
+<section id="math-diagnostics"><h2>When a correct answer is hard to parse</h2>
+<p>Each row holds the question set and number of draws fixed within its dataset: 100 questions and 300 attempts. These prefixes are diagnostic, not full benchmarks. The calculator uses a bounded arithmetic interpreter. MATH-500 exact matching can reject equivalent answers.</p>
+<div style="overflow-x:auto"><table><thead><tr><th scope="col">Run</th><th scope="col">Pass@1</th><th scope="col">Pass@3</th><th scope="col">Unparsed</th></tr></thead><tbody>
+<tr><th scope="row"><a href="reports/gsm8k-direct-prefix100.json">GSM8K direct</a></th><td>2.0%</td><td>6.0%</td><td>274 / 300</td></tr>
+<tr><th scope="row"><a href="reports/gsm8k-cot-prefix100.json">GSM8K chain of thought</a></th><td>1.7%</td><td>4.0%</td><td>277 / 300</td></tr>
+<tr><th scope="row"><a href="reports/gsm8k-calculator-prefix100.json">GSM8K calculator</a></th><td>8.7%</td><td>16.0%</td><td>81 / 300</td></tr>
+<tr><th scope="row"><a href="reports/math500-direct-prefix100.json">MATH-500 direct</a></th><td>3.7%</td><td>9.0%</td><td>219 / 300</td></tr>
+<tr><th scope="row"><a href="reports/math500-cot-prefix100.json">MATH-500 chain of thought</a></th><td>3.7%</td><td>9.0%</td><td>233 / 300</td></tr>
+</tbody></table></div>
+<p>Try the five 100-question runs in the desk to compare the error counts. The calculator reduces parse failures on this prefix; that does not establish better reasoning on the full test set.</p></section>
+<section id="desk"><h2>Inspect sample failures</h2><label for="cohort">Included run </label><select id="cohort">
+<option value="gsm8k-direct">GSM8K direct</option><option value="gsm8k-cot">GSM8K steps</option><option value="gsm8k-calculator">GSM8K calculator</option>
+<option value="math500-direct">MATH-500 direct</option><option value="math500-cot">MATH-500 steps</option>
+<option value="humaneval-completion">HumanEval pilot</option><option value="humaneval-full">HumanEval full</option><option value="mbpp-completion">MBPP pilot</option><option value="mbpp-full">MBPP full</option>
+<option value="gsm8k-direct-prefix100">GSM8K direct (100 questions)</option>
+<option value="gsm8k-cot-prefix100">GSM8K chain of thought (100 questions)</option>
+<option value="gsm8k-calculator-prefix100">GSM8K calculator (100 questions)</option>
+<option value="math500-direct-prefix100">MATH-500 direct (100 questions)</option>
+<option value="math500-cot-prefix100">MATH-500 chain of thought (100 questions)</option>
+</select> <button id="example">Load run</button><label for="file">or select an analysis JSON</label><input type="file" id="file" accept=".json,application/json">
+<p id="status" class="note" role="status">Files are read in this tab.</p><div id="metrics" class="metrics"></div>
+<h3>Failed draws by category</h3><div id="errors"></div><p class="note">Counts come from the selected report. Bars are scaled to the largest category. The vote uses normalized strings and breaks ties lexicographically. For code, the strings are program hashes.</p></section>
+<footer><nav><a href="https://github.com/Rameshwor34/Reasoning-Code-Bench#readme">Sources and prompts</a><a href="https://github.com/openai/human-eval">HumanEval</a><a href="https://github.com/openai/grade-school-math">GSM8K</a></nav></footer></main>
+<script src="site.js"></script><script>
+const exampleButton = document.getElementById("example");
+exampleButton.addEventListener("click", async () => {
+  const message = document.getElementById("status");
+  const input = document.getElementById("file");
+  input.value = "";
+  input.disabled = exampleButton.disabled = true;
+  try {
+    const path = "reports/" + document.getElementById("cohort").value + ".json";
+    const response = await fetch(path);
+    if (!response.ok) throw Error("Unavailable");
+    const report = await response.json();
+    message.textContent = "";
+    render(report);
+    message.textContent = "Source · " + path;
+  } catch {
+    message.textContent = "Example unavailable. Choose a saved report below.";
+  } finally {
+    input.disabled = exampleButton.disabled = false;
+  }
+});
+</script>
+</body></html>
