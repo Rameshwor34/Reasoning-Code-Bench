@@ -1,0 +1,2 @@
+{"id":"demo-1","dataset":"synthetic","split":"test","model":"fixture","variant":"direct","samples":[{"answer":"4","correct":true,"error":"none"},{"answer":"4","correct":true,"error":"none"},{"answer":"5","correct":false,"error":"arithmetic"}]}
+{"id":"demo-2","dataset":"synthetic","split":"test","model":"fixture","variant":"direct","samples":[{"answer":"a","correct":false,"error":"reasoning"},{"answer":"b","correct":true,"error":"none"},{"answer":"a","correct":false,"error":"reasoning"}]}

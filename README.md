@@ -1,0 +1,32 @@
+# Reasoning & Code Bench — analysis layer
+
+A reproducible aggregation toolkit for externally judged samples from reasoning and code benchmarks. It computes the unbiased pass@k estimator, normalized-answer majority voting, and a sample-level error taxonomy. **No model or benchmark scores are claimed.** The included two-problem fixture is synthetic.
+
+## Run
+
+Python 3.10+; standard library only.
+
+```sh
+python -m unittest discover -s tests -v
+python -m bench_lab.analyze examples/synthetic.jsonl --k 2 --out report.json
+```
+
+Input is UTF-8 JSONL, one row per unique problem ID with homogeneous `dataset`, `split`, `model`, `variant` and a nonempty `samples` list. Each sample has a nonempty normalized `answer`, boolean `correct` and an `error` taxonomy label. Identical normalized answers must have consistent judgments. Do not mix direct and CoT, datasets, models or splits. The exact input hash and cohort are stored in the report; private prompts and completions should not be published.
+
+For each problem, pass@k is `1 - C(n-c,k)/C(n,k)` for n samples and c judged correct; every problem must have n >= k, otherwise the run fails rather than silently dropping it. The macro mean weights problems equally. This estimates the chance that at least one of k exchangeable samples succeeds, not the success of a selected answer. Samples should be independent draws from the same generation protocol. Majority voting counts normalized answer strings and uses lexicographic order for ties; correctness is the supplied judgment for the winning answer. This is a simple self-consistency proxy, not semantic equivalence or formal verification. Error counts are sample-level, not problem-level.
+
+## Protocol for a full study
+
+Use fixed revisions and published splits for GSM8K, MATH-500, HumanEval and MBPP. Record model/tokenizer revision, prompt templates, direct vs CoT, decoding temperature, seeds, sample count, stop rules, extraction and normalizer version. For math, audit equivalent answers and parsing failures. For code, apply official tests in an isolated, resource-limited sandbox with no network, secrets or host access; generated code is untrusted. Separate parse errors, wrong reasoning/arithmetic, timeout, runtime and test failures with a versioned rubric. Compare matched budgets and report sample counts, per-task breakdown, confidence intervals and contamination caveats. Tool use needs explicit rules, budgets and isolated execution.
+
+This project does not download datasets, generate model outputs, execute code, adjudicate answers or run Python tools. Those adapters and a hardened isolated execution service remain future work. It is not a replacement for the reference harnesses. Do not run generated code on the host.
+
+## References
+
+* [EleutherAI lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)
+* [OpenAI HumanEval](https://github.com/openai/human-eval)
+* [Self-consistency](https://arxiv.org/abs/2203.11171)
+
+## Static report desk
+
+Open index.html locally or publish the repository root with GitHub Pages. Generate a JSON report with the CLI and select it in the desk; the file remains in the browser. The synthetic fixture is for testing only, not a benchmark result.
