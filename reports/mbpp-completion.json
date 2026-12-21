@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "cohort": {
+    "dataset": "mbpp",
+    "split": "test",
+    "model": "Qwen/Qwen2.5-0.5B@060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "variant": "completion"
+  },
+  "input_sha256": "4e3a7f3d1b17efcffab4733748c01da965c6a1732e92fa0fda24431ffbe42de3",
+  "prompt_input_sha256": "3f93a12fbccb7693a916a5b1b28bb2fb6e08613ffa134287398d0b5f97d43636",
+  "generation_sha256": "f9d49e4edfc2f6166165cc16ba3f1646acdf40a0486a0e9cdf7c231ca2bf8be3",
+  "summary": {
+    "problems": 8,
+    "samples": 24,
+    "min_samples": 3,
+    "k": 1,
+    "mean_pass_at_k": 0.08333333333333334,
+    "majority_vote_accuracy": 0.0,
+    "error_counts": {
+      "syntax": 12,
+      "test_or_runtime": 10
+    }
+  },
+  "three": {
+    "problems": 8,
+    "samples": 24,
+    "min_samples": 3,
+    "k": 3,
+    "mean_pass_at_k": 0.25,
+    "majority_vote_accuracy": 0.0,
+    "error_counts": {
+      "syntax": 12,
+      "test_or_runtime": 10
+    }
+  }
+}

@@ -19,7 +19,17 @@ def prepare(rows):
         raise ValueError("empty input")
     return rows
 
-def prompt(question, variant):
+def prompt(question, variant, answer_format="numeric"):
+    if answer_format == "math":
+        if variant == "direct":
+            instruction = r"Give only the final answer in \boxed{...}."
+        elif variant == "cot":
+            instruction = r"Solve step by step, then end with the final answer in \boxed{...}."
+        else:
+            raise ValueError("unknown variant")
+        return f"{instruction}\n\nQuestion: {question}\n\nAnswer:"
+    if answer_format != "numeric":
+        raise ValueError("unknown answer format")
     if variant == "direct":
         instruction = "Answer with only the final number following Final answer:."
     elif variant == "cot":
@@ -33,7 +43,7 @@ def generate_rows(rows, backend, model_label, variant, count, settings):
         raise ValueError("model label and positive sample count required")
     results = []
     for row in prepare(rows):
-        p = prompt(row["question"], variant)
+        p = prompt(row["question"], variant, settings.get("answer_format", "numeric"))
         samples = [backend(p) for _ in range(count)]
         if not all(isinstance(x, str) for x in samples):
             raise ValueError("backend must return strings")
@@ -50,6 +60,7 @@ def main():
     ap.add_argument("--model", required=True, help="local Hugging Face model directory")
     ap.add_argument("--model-label", required=True)
     ap.add_argument("--variant", choices=("direct", "cot"), default="direct")
+    ap.add_argument("--answer-format", choices=("numeric", "math"), default="numeric")
     ap.add_argument("--samples", type=int, default=1)
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--max-new-tokens", type=int, default=128)
@@ -92,7 +103,7 @@ def main():
         with torch.inference_mode():
             out = model.generate(**batch, **options)
         return tok.decode(out[0, width:], skip_special_tokens=True)
-    settings = {"seed": args.seed, "samples": args.samples, "temperature": args.temperature, "max_new_tokens": args.max_new_tokens, "device": args.device, "dtype": args.dtype, "torch": torch.__version__, "transformers": transformers.__version__, "input_sha256": hashlib.sha256(data).hexdigest(), "prompt_protocol": "zero-shot-v1"}
+    settings = {"seed": args.seed, "samples": args.samples, "temperature": args.temperature, "max_new_tokens": args.max_new_tokens, "device": args.device, "dtype": args.dtype, "torch": torch.__version__, "transformers": transformers.__version__, "input_sha256": hashlib.sha256(data).hexdigest(), "answer_format": args.answer_format, "prompt_protocol": "math-boxed-v1" if args.answer_format == "math" else "zero-shot-v1"}
     output = generate_rows(rows, backend, args.model_label, args.variant, args.samples, settings)
     with target.open("x", encoding="utf-8", newline="\n") as handle:
         for row in output:

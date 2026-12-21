@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "cohort": {
+    "dataset": "humaneval",
+    "split": "test",
+    "model": "Qwen/Qwen2.5-0.5B@060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "variant": "completion"
+  },
+  "input_sha256": "0d140d7c7fb6180ad92e808c0c65b33e10e2252393214931ffb02d219cbd100b",
+  "prompt_input_sha256": "b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef",
+  "generation_sha256": "4263a4bcdde524717dc833807f4e1fc481fece8c54dfbb9f091806559bd42dd9",
+  "summary": {
+    "problems": 8,
+    "samples": 24,
+    "min_samples": 3,
+    "k": 1,
+    "mean_pass_at_k": 0.4166666666666667,
+    "majority_vote_accuracy": 0.375,
+    "error_counts": {
+      "test_or_runtime": 14
+    }
+  },
+  "three": {
+    "problems": 8,
+    "samples": 24,
+    "min_samples": 3,
+    "k": 3,
+    "mean_pass_at_k": 0.5,
+    "majority_vote_accuracy": 0.375,
+    "error_counts": {
+      "test_or_runtime": 14
+    }
+  }
+}
