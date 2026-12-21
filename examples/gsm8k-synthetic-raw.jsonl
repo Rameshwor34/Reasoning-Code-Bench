@@ -1,0 +1,1 @@
+﻿{"id":"synthetic-1","dataset":"gsm8k-demo","split":"test","model":"fixture","variant":"direct","gold":"Two plus two. #### 4","completions":["Final answer: 4","5","I cannot decide"]}
