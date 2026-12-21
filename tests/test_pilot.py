@@ -25,3 +25,12 @@ class Pilot(unittest.TestCase):
         code = program_for(row, ref, "  return 1\ndef unrelated(): pass")
         self.assertNotIn("unrelated", code)
         self.assertTrue(code.endswith("check(f)\n"))
+
+    def test_reject_mismatched_mbpp(self):
+        row = dict(dataset="mbpp", prompt="A")
+        ref = dict(prompt="B", test_list=["assert foo() == 3"])
+        with self.assertRaises(ValueError):
+            program_for(row, ref, "def foo(): return 3")
+        code = program_for(dict(row, prompt="B"), ref, "def foo(): return 3[END]extra")
+        self.assertIn("assert foo() == 3", code)
+        self.assertNotIn("extra", code)

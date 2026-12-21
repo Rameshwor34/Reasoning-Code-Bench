@@ -4,6 +4,17 @@
 
 Generate, judge and aggregate reasoning and code completions. The [pilot reports](reports/) cover eight problems from each of four datasets. The separate two-problem example is synthetic.
 
+## All 164 HumanEval prompts
+
+[Local evaluation](reports/humaneval-full.json) · [492 judgments](reports/humaneval-full.jsonl)
+
+Using the same checkpoint and decoding settings below in an independent run, 105 of 492 completions passed. At least one passed on 51 of 164 tasks. This gives pass@1 of 21.34% and pass@3 of 31.10%. The remaining draws comprise 16 syntax failures, 370 test or runtime failures and one timeout. The generator ran the code task alone with batch size 12. The test suite recomputes both scores from program digests and judgments. This custom local protocol differs from the reference evaluator.
+
+~~~sh
+python -m bench_lab.pilot --model MODEL_DIR --revision MODEL_ID_AT_REVISION --tasks humaneval --humaneval HumanEval.jsonl.gz --count 164 --batch 12 --out human
+python -m bench_lab.grade_pilot human --docker --workers 3 --humaneval HumanEval.jsonl.gz --mbpp-data mbpp.jsonl
+~~~
+
 ## Seven diagnostic cohorts
 
 The first eight test items of each prepared input receive three draws per variant with seed 17, temperature 0.7, top-p 0.95, batch size four and at most 192 new tokens. Base Qwen2.5-0.5B revision 060db6499f32faf8b98477b0a26969ef7d8b9987 ran on CUDA FP16 with Transformers 4.57.6 and PyTorch 2.11.0+cu128. Prepare local files with the importers below. Use a new output directory.
