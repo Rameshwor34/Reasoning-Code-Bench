@@ -4,6 +4,22 @@
 
 Generate, judge and aggregate reasoning and code completions. The [pilot reports](reports/) cover eight problems from each of four datasets. The separate two-problem example is synthetic.
 
+## Matched 100-question math diagnostics
+
+Each row uses the first 100 questions of the declared test input, with three draws per question from the same 0.5B model. These are diagnostic prefixes, not full-test estimates. MATH-500 uses strict boxed exact matching, which can reject equivalent forms. The calculator interprets a small arithmetic grammar; it does not execute generated Python programs.
+
+| Run | Pass@1 | Pass@3 | Majority vote | Unparsed attempts |
+| --- | ---: | ---: | ---: | ---: |
+| gsm8k-calculator | 8.7% | 16.0% | 10.0% | 81/300 |
+| gsm8k-cot | 1.7% | 4.0% | 2.0% | 277/300 |
+| gsm8k-direct | 2.0% | 6.0% | 1.0% | 274/300 |
+| math500-cot | 3.7% | 9.0% | 2.0% | 233/300 |
+| math500-direct | 3.7% | 9.0% | 3.0% | 219/300 |
+
+## All 500 MBPP test prompts
+
+[Full MBPP report](reports/mbpp-full.json) and [1,500 judged records](reports/mbpp-full.jsonl). With Qwen2.5-0.5B and three completions per task, pass@1 was 9.4% and pass@3 was 20.4% (102 of 500 tasks had at least one passing completion). The pilot is kept separate. These are zero-shot completions with the visible tests in the prompt; this is not the upstream three-shot protocol or a hidden-test result.
+
 ## All 164 HumanEval prompts
 
 [Local evaluation](reports/humaneval-full.json) · [492 judgments](reports/humaneval-full.jsonl)
