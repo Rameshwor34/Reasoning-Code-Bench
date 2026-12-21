@@ -1,6 +1,6 @@
 # Reasoning & Code Bench — analysis layer
 
-[**Open website**](https://rameshwor34.github.io/Reasoning-Code-Bench/)
+[**Open website**](https://rameshwor34.github.io/Reasoning-Code-Bench/) · [Research & protocol](https://rameshwor34.github.io/Reasoning-Code-Bench/research.html)
 
 A reproducible aggregation toolkit for externally judged samples from reasoning and code benchmarks. It computes the unbiased pass@k estimator, normalized-answer majority voting, and a sample-level error taxonomy. **No model or benchmark scores are claimed.** The included two-problem fixture is synthetic.
 
